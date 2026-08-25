@@ -32,15 +32,17 @@ def install_requirements(
     else:
         print("✅ 基本要件がインストールされました！")
     print("⏳ Git LFSをインストール中...")
-    process_lfs = subprocess.run(["apt", "install", "git-lfs"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    if process_lfs.returncode == -1:
-        raise Exception("😭 Git LFSとsoundfileのインストールに失敗しました")
+    # `apt install` は対話的な確認を求めるため、`-y` を付けないと非対話環境で失敗します
+    process_lfs = subprocess.run(["apt-get", "install", "-y", "git-lfs"],
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if process_lfs.returncode != 0:
+        raise Exception("😭 Git LFSのインストールに失敗しました")
     else:
         print("✅ Git LFSがインストールされました！")
 
     if is_chapter2:
         transformers_cmd = "python -m pip install transformers>=4.21.0 datasets>=2.0.0".split()
-        process_scatter = subprocess.run(
+        subprocess.run(
             transformers_cmd,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -48,7 +50,7 @@ def install_requirements(
 
     if is_chapter6:
         transformers_cmd = "python -m pip install datasets>=2.0.0".split()
-        process_scatter = subprocess.run(
+        subprocess.run(
             transformers_cmd,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -56,7 +58,7 @@ def install_requirements(
 
     if is_chapter10:
         wandb_cmd = "python -m pip install wandb".split()
-        process_scatter = subprocess.run(
+        subprocess.run(
             wandb_cmd,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -66,8 +68,11 @@ def install_requirements(
 
         torch_version = torch.__version__.split("+")[0]
         print(f"⏳ torch v{torch_version}用のtorch-scatterをインストール中...")
-        if is_colab:
-            torch_scatter_cmd = f"python -m pip install torch-scatter -f https://data.pyg.org/whl/torch-{torch_version}+{torch_to_cuda[torch_version]}.html".split()
+        # 既知のtorchバージョンだけがビルド済みホイールを持つため、未知のバージョンでは
+        # PyPI からのインストールにフォールバックします（以前は KeyError になっていました）
+        cuda_version = torch_to_cuda.get(torch_version)
+        if is_colab and cuda_version is not None:
+            torch_scatter_cmd = f"python -m pip install torch-scatter -f https://data.pyg.org/whl/torch-{torch_version}+{cuda_version}.html".split()
         else:
             torch_scatter_cmd = "python -m pip install torch-scatter".split()
         process_scatter = subprocess.run(
@@ -75,16 +80,17 @@ def install_requirements(
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         )
-        if process_scatter.returncode == -1:
+        if process_scatter.returncode != 0:
             raise Exception("😭 torch-scatterのインストールに失敗しました")
         else:
-            print("torch-scatterがインストールされました！")
+            print("✅ torch-scatterがインストールされました！")
         print("⏳ soundfileをインストール中...")
         process_audio = subprocess.run(
-            ["apt", "install", "libsndfile1"], stdout=subprocess.PIPE, stderr=subprocess.PIPE
+            ["apt-get", "install", "-y", "libsndfile1"],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE
         )
-        if process_audio.returncode == -1:
+        if process_audio.returncode != 0:
             raise Exception("😭 soundfileのインストールに失敗しました")
         else:
             print("✅ soundfileがインストールされました！")
-        print("🥳 章のインストールが完了しました！")
+    print("🥳 章のインストールが完了しました！")

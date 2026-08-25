@@ -1,19 +1,19 @@
 import pandas as pd
 
-GITHUB_PATH_PREFIX = "nlp-with-transformers/notebooks/blob/main/"
+GITHUB_PATH_PREFIX = "Ohtani-y/notebooks/blob/main/"
 
 CHAPTER_TO_NB = {
-    "Introduction": "01_introduction",
-    "Text Classification": "02_classification",
-    "Transformer Anatomy": "03_transformer-anatomy",
-    "Multilingual Named Entity Recognition": "04_multilingual-ner",
-    "Text Generation": "05_text-generation",
-    "Summarization": "06_summarization",
-    "Question Answering": "07_question-answering",
-    "Making Transformers Efficient in Production": "08_model-compression",
-    "Dealing with Few to No Labels": "09_few-to-no-labels",
-    "Training Transformers from Scratch": "10_transformers-from-scratch",
-    "Future Directions": "11_future-directions",
+    "はじめに": "01_introduction",
+    "テキスト分類": "02_classification",
+    "Transformerの構造": "03_transformer-anatomy",
+    "多言語固有表現認識": "04_multilingual-ner",
+    "テキスト生成": "05_text-generation",
+    "要約": "06_summarization",
+    "質問応答": "07_question-answering",
+    "本番環境でのTransformer効率化": "08_model-compression",
+    "少数ラベル・無ラベル学習": "09_few-to-no-labels",
+    "Transformerのゼロからの訓練": "10_transformers-from-scratch",
+    "将来の方向性": "11_future-directions",
 }
 
 
@@ -46,21 +46,13 @@ def _find_text_in_file(filename, start_prompt, end_prompt):
 
 
 def create_table():
-    data = {"Chapter": [], "Colab": [], "Kaggle": [], "Gradient": [], "Studio Lab": []}
+    # READMEはGoogle Colab専用のため、Colab列のみを生成します
+    data = {"章": [], "Colab": []}
     for title, nb in CHAPTER_TO_NB.items():
         nb_path = f"{GITHUB_PATH_PREFIX}{nb}.ipynb"
-        data["Chapter"].append(title)
+        data["章"].append(title)
         data["Colab"].append(
             f"[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{nb_path})"
-        )
-        data["Kaggle"].append(
-            f"[![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/{nb_path})"
-        )
-        data["Gradient"].append(
-            f"[![Gradient](https://assets.paperspace.io/img/gradient-badge.svg)](https://console.paperspace.com/github/{nb_path})"
-        )
-        data["Studio Lab"].append(
-            f"[![Open In SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)](https://studiolab.sagemaker.aws/import/github/{nb_path})"
         )
     return pd.DataFrame(data).to_markdown(index=False) + "\n"
 

@@ -1,5 +1,11 @@
 # 基本要件
-haystack-ai>=2.0.0b5
+# 07_question_answering_v2.ipynb は haystack.nodes / haystack.pipelines /
+# haystack.document_stores という Haystack 1.x の API を使うため、
+# API が全く異なる haystack-ai (Haystack 2.x) では動作しません。
+# 下限 1.8.0 は requirements-chapter7.txt / environment-chapter7.yml に合わせています。
+# 注意: 最終節が使う RAGenerator は後期の 1.x で削除されています。
+# 実行できる環境で確認のうえ、必要なら上限をさらに絞ってください（未検証）。
+farm-haystack[colab]>=1.8.0,<2.0
 sentence-transformers
 matplotlib
 datasets>=2.0.0

@@ -9,11 +9,17 @@ import matplotlib.pyplot as plt
 import torch
 import transformers
 
+# `set_matplotlib_formats` は IPython 7.23 で matplotlib_inline に移され、
+# IPython 8.24 で削除されました。新しい場所を先に試すことで、
+# 何もしないダミー関数にフォールバックして図の書式設定が失われるのを防ぎます。
 try:
-    from IPython.display import set_matplotlib_formats
+    from matplotlib_inline.backend_inline import set_matplotlib_formats
 except ImportError:
-    def set_matplotlib_formats(*args, **kwargs):
-        pass
+    try:
+        from IPython.display import set_matplotlib_formats
+    except ImportError:
+        def set_matplotlib_formats(*args, **kwargs):
+            pass
 
 is_colab = "google.colab" in sys.modules
 is_gpu_available = torch.cuda.is_available()
@@ -45,9 +51,10 @@ def setup_chapter():
     display_library_version(datasets)
     transformers.logging.set_verbosity_error()
     datasets.logging.set_verbosity_error()
+    # 古い huggingface_hub には logging モジュールがありません
     try:
         huggingface_hub.logging.set_verbosity_error()
-    except:
+    except AttributeError:
         pass
     set_plot_style()
 
